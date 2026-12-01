@@ -184,4 +184,13 @@ Se decidió conservar el dataset y los resultados originales. El experimento se 
 - Se observó complementariedad entre los modelos, ya que algunos lograron clasificar correctamente tweets en los que otros fallaron.
 - Las decisiones de preprocesamiento pueden afectar tanto la calidad de los datos como el rendimiento de los modelos.
 - La reparación de los problemas de codificación durante la inferencia no produjo una mejora generalizada en las métricas.
-- La comparación permitió analizar
+- La comparación permitió analizar no solamente las métricas de clasificación, sino también los errores, los tiempos de ejecución y los recursos necesarios para cada alternativa.comparación permitió analizar
+
+## Limitaciones y posibles mejoras
+
+- Unificar los criterios de detección de problemas de codificación utilizados en Discovery y Preprocesamiento.
+- Incorporar la reparación de caracteres antes de la limpieza y evaluar su impacto mediante un nuevo entrenamiento.
+- Analizar la presencia de tweets en otros idiomas y su influencia sobre los resultados.
+- Evaluar la incorporación de características adicionales, como negaciones, menciones y URLs.
+- Explorar estrategias que aprovechen la complementariedad observada entre los modelos.
+- Ampliar la evaluación del LLM y realizar pruebas estadísticas para determinar la relevancia de las diferencias observadas.
