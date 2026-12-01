@@ -64,6 +64,17 @@ Para realizar una comparación entre los cuatro modelos se utilizó una misma mu
 | Bag of Words + Naive Bayes | 77,30 % | 77,29 % |
 | TextBlob | 62,80 % | 62,66 % |
 
+## Principales hallazgos de Modelado
+
+- La ampliación del vocabulario, la incorporación de bigramas y la optimización de hiperparámetros permitieron mejorar el Accuracy de ambos modelos supervisados en más de 10 puntos porcentuales.
+- Regresión Logística obtuvo los mejores resultados tanto en el TEST completo como en la comparación final de los cuatro modelos.
+- Más del 95 % del tiempo de preparación y entrenamiento de los modelos supervisados correspondió a la vectorización.
+- TextBlob presentó dificultades para clasificar tweets con polaridad igual a cero.
+- El LLM logró clasificar correctamente 114 tweets en los que Regresión Logística falló.
+- En 52 de los 1.000 tweets evaluados fallaron los cuatro modelos. En algunos de estos casos se observaron sentimientos mixtos, sarcasmo, ambigüedad y posibles inconsistencias en las etiquetas.
+
+Estos resultados permitieron observar las fortalezas y limitaciones de cada alternativa, más allá de las métricas generales de clasificación.
+
 ## Ejecución
 
 - Desarrollado utilizando Python y Google Colab.
