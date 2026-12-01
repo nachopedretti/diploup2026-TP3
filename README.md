@@ -17,6 +17,32 @@ Se utilizó el dataset Sentiment140 con 1.600.000 tweets, clasificados en dos ca
 
 Luego del preprocesamiento se obtuvieron 1.537.140 registros, utilizados para las etapas de modelado y evaluación.
 
+## Principales hallazgos de Discovery
+Durante el análisis exploratorio se trabajó con una muestra balanceada de 100.000 tweets.
+Principales hallazgos:
+- Registros duplicados, identificadores repetidos y textos con sentimientos contradictorios.
+- Posibles problemas de codificación de caracteres.
+- No se observaron grandes diferencias en la longitud de los tweets según su sentimiento.
+- Las menciones fueron más frecuentes en los tweets positivos (54,87 %) que en los negativos (37,66 %).
+- Las negaciones fueron más frecuentes en los tweets negativos (29,86 %) que en los positivos (13,73 %).
+- También se encontraron diferencias en la presencia de URLs según el sentimiento.
+
+Estos análisis permitieron conocer mejor los datos y orientar las decisiones de preprocesamiento.
+
+## Preprocesamiento
+A partir de los resultados de Discovery se tomaron las siguientes decisiones:
+
+- Eliminar textos duplicados y textos con etiquetas de sentimiento contradictorias.
+- Normalizar los textos y eliminar URLs y menciones.
+- Conservar el contenido de los hashtags.
+- Conservar las negaciones y evitar la eliminación generalizada de stopwords, dado que pueden modificar el sentido de una expresión.
+- Identificar posibles problemas de codificación sin eliminar automáticamente los registros afectados. (Se elijió dejarlos, por que no necesariamente impiden interpretar el sentimiento de una frase) Por ejemplo, se encontraron tweets que contienen expresiones como "Hope you like it!" o "Feeling v poorly.", cuyo sentimiento puede interpretarse independientemente de los problemas de codificación presentes en el resto del texto.
+- Utilizar TweetTokenizer de NLTK para el análisis exploratorio de los textos.
+
+Luego del preprocesamiento se conservaron 1.537.140 tweets, aproximadamente el 96,07 % del dataset original.
+
+Se verificó que el dataset generado coincide exactamente con el utilizado posteriormente en Modelado.
+
 ## Organización
 
 Se dividió en seis notebooks para facilitar su ejecución y evitar repetir procesos que no son necesarios.
