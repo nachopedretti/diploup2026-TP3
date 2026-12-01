@@ -2,13 +2,11 @@
 
 ## Objetivo
 
-El objetivo de este trabajo es analizar y clasificar el sentimiento expresado en tweets, comparando diferentes técnicas de procesamiento de lenguaje natural (NLP).
+Analizar y clasificar el sentimiento en tweets, comparando diferentes técnicas de procesamiento de lenguaje natural (NLP).
 
-Para ello se utiliza el dataset Sentiment140, compuesto por 1.600.000 tweets clasificados en dos categorías: negativo y positivo.
+Se utilizó el dataset Sentiment140 con 1.600.000 tweets, clasificados en dos categorías: negativo y positivo.
 
-## Metodología
-
-El trabajo se dividió en diferentes etapas:
+## Etapas
 
 - Discovery y análisis exploratorio de los datos.
 - Limpieza y preprocesamiento de los textos.
