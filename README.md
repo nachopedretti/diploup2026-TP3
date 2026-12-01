@@ -43,6 +43,10 @@ Luego del preprocesamiento se conservaron 1.537.140 tweets, aproximadamente el 9
 
 Se verificó que el dataset generado coincide exactamente con el utilizado posteriormente en Modelado.
 
+Durante el preprocesamiento se detectaron textos que, luego de la limpieza, resultaban idénticos pero tenían sentimientos diferentes. Algunos ejemplos fueron "hug", "agreed", "at home" y "aww".
+
+Se decidió eliminar estos casos contradictorios debido a que no se contaba con información suficiente para determinar su sentimiento sin recurrir al contexto original.
+
 ## Organización
 
 Se dividió en seis notebooks para facilitar su ejecución y evitar repetir procesos que no son necesarios.
