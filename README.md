@@ -5,75 +5,87 @@
 
 El objetivo del trabajo es analizar y clasificar el sentimiento de los tweets del dataset Sentiment140, comparando diferentes técnicas de procesamiento de lenguaje natural (NLP).
 
-El dataset original contiene 1.600.000 tweets clasificados en dos categorías: negativo y positivo.
+Empecé con Discovery y EDA sin haber elegido todavía una de las opciones de desarrollo del TP. A medida que fui analizando los tweets positivos y negativos, las palabras más frecuentes y las características de los textos, fui orientando el trabajo hacia el análisis de sentimientos.
 
-Empecé con Discovery y EDA sin haber elegido todavía una de las opciones de desarrollo del TP. A medida que fui analizando los tweets, las palabras más frecuentes y las diferencias entre los sentimientos positivos y negativos, fui orientando el trabajo hacia el análisis de sentimientos.
+Trabajé con un dataset original de 1.600.000 tweets y cuatro alternativas de clasificación:
 
-## Estado actual del trabajo
+- Bag of Words + Naive Bayes.
+- TF-IDF + Regresión Logística.
+- TextBlob.
+- LLM GPT-OSS 20B.
 
-Durante los últimos días tuve dificultades con la ejecución del LLM mediante la API de Groq y perdí gran parte del trabajo que había realizado para ampliar las predicciones sobre el TEST.
-
-Actualmente estoy trabajando con una alternativa utilizando llama.cpp y los recursos gratuitos de GPU de Kaggle para poder completar la evaluación del LLM sobre la totalidad del TEST.
-
-La comparación de los cuatro modelos sobre una muestra de 1.000 tweets está completa, al igual que la evaluación de los modelos supervisados y TextBlob sobre el TEST completo.
-
-Mi intención es terminar de procesar el TEST con el LLM, actualizar la comparación y completar la entrega con todos los resultados.
+Además de comparar las métricas de clasificación, me interesaba entender qué tipo de errores cometía cada modelo, cuánto tiempo requería su ejecución y qué diferencias existían entre las distintas alternativas.
 
 ## Organización del trabajo
 
-Dividí el trabajo en seis notebooks para organizar las distintas etapas y evitar tener que repetir procesos de limpieza, entrenamiento y clasificación cada vez que necesitaba realizar un nuevo análisis.
+Dividí el trabajo en seis notebooks para separar las distintas etapas, facilitar su ejecución y evitar repetir procesos de limpieza, entrenamiento y clasificación.
 
 | Notebook | Contenido |
 |---|---|
-| [01 - Discovery](notebooks/TP3_01_Discovery.ipynb) | Análisis exploratorio del dataset. |
-| [02 - Preprocessing](notebooks/TP3_02_Preprocessing.ipynb) | Limpieza y preparación de los datos. |
-| [03 - Modelado Supervisado](notebooks/TP3_03_Modelado_Supervisado.ipynb) | Entrenamiento y optimización de Naive Bayes y Regresión Logística. Análisis retrospectivo de los problemas de codificación. |
-| [04 - TextBlob](notebooks/TP3_04_TextBlob.ipynb) | Clasificación mediante polaridad. |
+| [01 - Discovery](notebooks/TP3_01_Discovery.ipynb) | Discovery y análisis exploratorio de los datos. |
+| [02 - Preprocessing](notebooks/TP3_02_Preprocessing.ipynb) | Limpieza, tratamiento de duplicados y preparación del dataset. |
+| [03 - Modelado Supervisado](notebooks/TP3_03_Modelado_Supervisado.ipynb) | Entrenamiento, experimentación y optimización de los modelos supervisados. Análisis retrospectivo de los problemas de codificación. |
+| [04 - TextBlob](notebooks/TP3_04_TextBlob.ipynb) | Clasificación mediante polaridad y evaluación de resultados. |
 | [05 - LLM](notebooks/TP3_05_LLM.ipynb) | Clasificación mediante GPT-OSS 20B. |
-| [06 - Comparación Final](notebooks/TP3_06_Comparacion_Final.ipynb) | Comparación de resultados, errores y tiempos de ejecución. |
+| [06 - Comparación Final](notebooks/TP3_06_Comparacion_Final.ipynb) | Comparación de métricas, errores, tiempos de ejecución y recursos. |
 
-## Discovery y EDA
+## 01 - Discovery y EDA
 
-Para el análisis exploratorio trabajé con una muestra balanceada de 100.000 tweets.
+Para esta primera etapa trabajé con una muestra balanceada de 100.000 tweets.
 
-Me interesaba conocer las características de los textos y entender qué diferencias existían entre los tweets positivos y negativos antes de tomar decisiones sobre la limpieza y el modelado.
+Antes de empezar con la limpieza, quería conocer las características del dataset y entender qué información podía resultar relevante para el análisis de sentimientos.
 
-Los principales hallazgos fueron:
+Durante esta etapa analicé:
 
-- Registros duplicados, identificadores repetidos y textos iguales con sentimientos diferentes.
+- Estructura y distribución de los datos.
+- Registros duplicados e identificadores repetidos.
+- Textos iguales con etiquetas de sentimiento diferentes.
+- Longitud de los tweets.
+- Frecuencia de palabras por sentimiento.
+- Presencia de menciones, URLs y negaciones.
 - Posibles problemas de codificación de caracteres.
-- No encontré grandes diferencias en la longitud de los tweets según su sentimiento.
-- Las menciones fueron más frecuentes en los tweets positivos (54,87 %) que en los negativos (37,66 %).
-- Las negaciones fueron más frecuentes en los tweets negativos (29,86 %) que en los positivos (13,73 %).
-- También encontré diferencias en la presencia de URLs según el sentimiento.
 
-Para el análisis exploratorio de los textos utilicé TweetTokenizer de NLTK.
+Para el análisis de los textos utilicé TweetTokenizer de NLTK.
 
-Estos resultados me sirvieron para orientar las decisiones de preprocesamiento.
+### Principales hallazgos
 
-## Preprocesamiento
+No encontré grandes diferencias en la longitud de los tweets positivos y negativos, pero sí diferencias en algunas características de los textos.
+
+| Característica | Positivos | Negativos |
+|---|---:|---:|
+| Presencia de menciones | 54,87 % | 37,66 % |
+| Presencia de negaciones | 13,73 % | 29,86 % |
+
+También encontré diferencias en la presencia de URLs y en la frecuencia de determinadas palabras.
+
+Palabras como "love" y "good" predominaban en los tweets positivos, mientras que "not" y "no" tenían mayor presencia en los negativos.
+
+Estos resultados me llevaron a prestar especial atención a las negaciones durante el preprocesamiento y a revisar qué información convenía eliminar o conservar.
+
+## 02 - Preprocesamiento
 
 Empecé eliminando las menciones a usuarios, las URLs y el símbolo # de los hashtags, conservando la palabra. También pasé los textos a minúsculas.
 
-Una de las dificultades que encontré fue que tweets que originalmente eran diferentes quedaban iguales después de la limpieza. Otros quedaban vacíos o solamente con signos.
+Una de las primeras dificultades que encontré fue que tweets que originalmente eran diferentes quedaban iguales después de la limpieza. Otros quedaban vacíos o solamente con signos.
 
-Esto me llevó a revisar si estaba eliminando demasiada información y si esa información podía ser relevante para el análisis de sentimientos.
+Esto me llevó a revisar si estaba eliminando demasiada información y qué impacto podía tener la limpieza sobre el análisis de sentimientos.
 
-Finalmente, tomé las siguientes decisiones:
+### Decisiones de preprocesamiento
 
-- Eliminar textos duplicados y textos vacíos.
+- Eliminar textos duplicados y vacíos.
 - Eliminar textos idénticos con etiquetas de sentimiento diferentes.
+- Normalizar los textos.
 - Eliminar URLs y menciones.
 - Conservar el contenido de los hashtags.
 - Conservar las negaciones.
-- No eliminar de manera generalizada las stopwords.
-- Conservar los textos con posibles problemas de codificación.
+- Evitar la eliminación generalizada de stopwords.
+- Conservar inicialmente los textos con posibles problemas de codificación.
 
-Decidí conservar las negaciones y no eliminar todas las stopwords porque podían modificar el sentido de una expresión.
+Si bien las menciones y URLs presentaban diferencias entre los sentimientos, decidí eliminarlas del texto. Quedó como posible mejora evaluar su incorporación como características adicionales.
 
-### Textos con sentimientos contradictorios
+### Duplicados y sentimientos contradictorios
 
-Después de la limpieza encontré textos idénticos que tenían etiquetas de sentimiento diferentes.
+Después de la limpieza encontré nuevos duplicados y textos idénticos con sentimientos diferentes.
 
 Algunos ejemplos fueron:
 
@@ -82,19 +94,21 @@ Algunos ejemplos fueron:
 - "at home"
 - "aww"
 
-En estos casos no tenía información suficiente para determinar el sentimiento sin recurrir al contexto original.
+En estos casos no tenía información suficiente para determinar cuál era el sentimiento correcto sin recurrir al contexto original.
 
-Decidí eliminar estos registros y los duplicados para evitar también que un mismo texto limpio pudiera aparecer tanto en TRAIN como en TEST, generando problemas de data leakage.
+También me preocupaba que un mismo texto limpio pudiera aparecer tanto en TRAIN como en TEST, generando problemas de data leakage.
+
+Finalmente, decidí eliminar los duplicados y los textos con etiquetas contradictorias antes de realizar la división del dataset.
 
 ### Problemas de codificación
 
-En esta primera etapa decidí no eliminar automáticamente los tweets con posibles problemas de codificación.
+Decidí no eliminar automáticamente los tweets con posibles problemas de codificación porque estos no necesariamente impedían interpretar el sentimiento.
 
-Encontré ejemplos que contenían expresiones como "Hope you like it!" o "Feeling v poorly.", cuyo sentimiento podía interpretarse a pesar de los problemas de codificación presentes en otras partes del texto.
+Encontré ejemplos que contenían expresiones como "Hope you like it!" o "Feeling v poorly.", cuyo sentimiento podía interpretarse a pesar de los problemas presentes en otras partes del texto.
 
-Después del modelado retomé este análisis para evaluar si había sido una buena decisión conservar estos registros.
+Esta fue una de las decisiones que retomé después del modelado para evaluar su impacto sobre los resultados.
 
-### Resultado del preprocesamiento
+### Dataset resultante
 
 | Dataset | Cantidad de tweets | Porcentaje |
 |---|---:|---:|
@@ -102,18 +116,13 @@ Después del modelado retomé este análisis para evaluar si había sido una bue
 | Eliminados | 62.860 | 3,93 % |
 | Preprocesado | 1.537.140 | 96,07 % |
 
-Finalmente, verifiqué que el dataset generado en Preprocesamiento coincidiera exactamente con el utilizado en Modelado.
+Después del preprocesamiento conservé el 96,07 % del dataset original.
 
-## Modelado
+También verifiqué que el dataset generado coincidiera exactamente con el utilizado posteriormente en Modelado.
 
-Para el análisis de sentimientos trabajé con cuatro alternativas:
+## 03 - Modelado supervisado
 
-- Bag of Words + Naive Bayes.
-- TF-IDF + Regresión Logística.
-- TextBlob.
-- LLM GPT-OSS 20B.
-
-La idea fue comparar no solamente las métricas de clasificación, sino también los errores, los tiempos de ejecución y los recursos necesarios para cada alternativa.
+Para esta etapa trabajé con Naive Bayes y Regresión Logística, utilizando Bag of Words y TF-IDF como técnicas de representación de los textos.
 
 ### División del dataset
 
@@ -125,9 +134,18 @@ Para el modelado definitivo utilicé la totalidad del dataset preprocesado.
 | TRAIN (70 %) | 1.075.998 |
 | TEST (30 %) | 461.142 |
 
-Durante la optimización de hiperparámetros utilicé una partición interna de validación obtenida del TRAIN.
+Durante la optimización utilicé una partición interna de validación obtenida del TRAIN, evitando utilizar el TEST para seleccionar las configuraciones finales.
 
-Una vez seleccionadas las configuraciones finales, volví a entrenar los modelos supervisados utilizando la totalidad del TRAIN.
+### Experimentación y optimización
+
+Durante el modelado fui modificando las configuraciones iniciales para evaluar el impacto de:
+
+- El tamaño del vocabulario.
+- La incorporación de bigramas.
+- Las técnicas de vectorización.
+- Los hiperparámetros de cada modelo.
+
+Me interesaba entender cuánto podía mejorar el rendimiento de los modelos modificando la representación de los textos y sus parámetros, sin cambiar el dataset utilizado.
 
 ### Configuraciones finales
 
@@ -136,68 +154,123 @@ Una vez seleccionadas las configuraciones finales, volví a entrenar los modelos
 | Naive Bayes | Bag of Words | 150.000 | (1, 2) | Alpha = 5 |
 | Regresión Logística | TF-IDF | 100.000 | (1, 2) | C = 0,75 |
 
-La ampliación del vocabulario, la incorporación de bigramas y la optimización de hiperparámetros permitieron mejorar el Accuracy de ambos modelos supervisados en más de 10 puntos porcentuales.
+Una vez seleccionadas las configuraciones finales, volví a entrenar ambos modelos utilizando la totalidad del TRAIN.
 
-## Resultados
+La ampliación del vocabulario, la incorporación de bigramas y la optimización de hiperparámetros permitieron mejorar el Accuracy de ambos modelos en más de 10 puntos porcentuales respecto de las configuraciones iniciales.
+
+### Evaluación final
+
+| Modelo | Accuracy | F1 Macro |
+|---|---:|---:|
+| TF-IDF + Regresión Logística | 81,16 % | 81,16 % |
+| Bag of Words + Naive Bayes | 79,57 % | 79,57 % |
+
+Además de las métricas, analicé los tiempos de vectorización, entrenamiento e inferencia.
+
+Uno de los resultados que me llamó la atención fue que más del 95 % del tiempo de vectorización y entrenamiento final correspondió a la vectorización.
+
+## 04 - TextBlob
+
+Como alternativa a los modelos supervisados, utilicé TextBlob para clasificar los tweets a partir de su polaridad, sin necesidad de realizar un entrenamiento sobre el dataset.
+
+Para poder comparar los resultados, utilicé los mismos 461.142 tweets del TEST.
+
+| Modelo | Accuracy | F1 Macro |
+|---|---:|---:|
+| TextBlob | 62,31 % | 62,18 % |
+
+Una de las dificultades que encontré fue la clasificación de los tweets con polaridad igual a cero.
+
+Dado que el problema planteado es una clasificación binaria, estos casos requieren una decisión adicional para asignarles uno de los dos sentimientos.
+
+Los resultados fueron inferiores a los obtenidos con los modelos supervisados.
+
+## 05 - LLM
+
+Para la clasificación mediante un LLM utilicé GPT-OSS 20B a través de la API de Groq.
+
+Debido a los tiempos de ejecución y las limitaciones de acceso a la API, inicialmente trabajé con una muestra estratificada de 1.000 tweets del TEST.
+
+La idea fue utilizar exactamente los mismos tweets para comparar las predicciones de los cuatro modelos.
+
+| Modelo | Accuracy | F1 Macro |
+|---|---:|---:|
+| GPT-OSS 20B | 78,70 % | 78,70 % |
+
+El resultado obtenido fue cercano al de Regresión Logística sobre la misma muestra, aunque con mayores tiempos de ejecución y recursos necesarios para realizar las predicciones.
+
+Actualmente estoy trabajando en la ampliación de esta evaluación sobre la totalidad del TEST.
+
+## 06 - Comparación de modelos
+
+Para la comparación tuve en cuenta no solamente las métricas generales, sino también los errores individuales, los tiempos de ejecución y los recursos necesarios para cada alternativa.
 
 ### Evaluación sobre el TEST completo
+
+Cantidad de tweets evaluados: 461.142.
 
 | Modelo | Accuracy | F1 Macro |
 |---|---:|---:|
 | TF-IDF + Regresión Logística | 81,16 % | 81,16 % |
 | Bag of Words + Naive Bayes | 79,57 % | 79,57 % |
 | TextBlob | 62,31 % | 62,18 % |
-| LLM GPT-OSS 20B | Pendiente | Pendiente |
+| GPT-OSS 20B | Pendiente | Pendiente |
 
 ### Comparación de los cuatro modelos
 
-Debido a los tiempos de ejecución y las limitaciones de la API de Groq, inicialmente trabajé con una muestra estratificada de 1.000 tweets del TEST.
-
-Utilicé los mismos tweets para evaluar los cuatro modelos y poder comparar sus predicciones.
+Cantidad de tweets evaluados: 1.000.
 
 | Modelo | Accuracy | F1 Macro |
 |---|---:|---:|
 | TF-IDF + Regresión Logística | 79,60 % | 79,60 % |
-| LLM GPT-OSS 20B | 78,70 % | 78,70 % |
+| GPT-OSS 20B | 78,70 % | 78,70 % |
 | Bag of Words + Naive Bayes | 77,30 % | 77,29 % |
 | TextBlob | 62,80 % | 62,66 % |
 
-### Principales hallazgos
+Regresión Logística obtuvo los mejores resultados en ambas evaluaciones realizadas.
 
-- Regresión Logística obtuvo los mejores resultados en las dos evaluaciones realizadas.
-- El LLM obtuvo resultados cercanos a Regresión Logística sobre la muestra de 1.000 tweets.
-- Más del 95 % del tiempo de vectorización y entrenamiento final de los modelos supervisados correspondió a la vectorización.
-- TextBlob presentó dificultades para clasificar tweets con polaridad igual a cero.
+Sin embargo, la diferencia entre Regresión Logística y el LLM fue de solamente 0,90 puntos porcentuales sobre la muestra común.
 
-### Análisis de errores
+### Análisis de errores y complementariedad
 
-Además de comparar las métricas generales, me interesaba entender si los modelos se equivocaban en los mismos tweets.
-
-Sobre la muestra de 1.000 tweets encontré los siguientes resultados:
+Además de comparar el Accuracy y F1 Macro, me interesaba entender si los modelos se equivocaban en los mismos tweets.
 
 | Comparación | Cantidad de tweets |
 |---|---:|
-| Tweets que clasificó correctamente el LLM y en los que falló Regresión Logística | 114 |
-| Tweets que clasificó correctamente Regresión Logística y en los que falló el LLM | 123 |
-| Tweets en los que fallaron los cuatro modelos | 52 |
+| Aciertos del LLM en errores de Regresión Logística | 114 |
+| Aciertos de Regresión Logística en errores del LLM | 123 |
+| Errores compartidos por los cuatro modelos | 52 |
 
-Al revisar algunos de los errores compartidos encontré sentimientos mixtos, sarcasmo, ambigüedad y posibles inconsistencias en las etiquetas originales.
+Si bien Regresión Logística obtuvo un mejor resultado general, el LLM pudo clasificar correctamente 114 tweets en los que este modelo falló.
 
-Me pareció interesante observar que, aunque dos modelos tengan métricas similares, no necesariamente clasifican correctamente los mismos textos.
+Al revisar algunos de los 52 tweets en los que fallaron los cuatro modelos, encontré casos de:
+
+- Sentimientos mixtos.
+- Sarcasmo.
+- Ambigüedad.
+- Posibles inconsistencias en las etiquetas originales.
+
+Esto me permitió observar que modelos con métricas similares no necesariamente clasifican correctamente los mismos textos.
+
+También abre la posibilidad de seguir trabajando sobre estrategias que aprovechen la complementariedad entre los modelos.
 
 ## Análisis retrospectivo de los problemas de codificación
 
-Una vez terminado el modelado, volví sobre una de las decisiones que había tomado durante el preprocesamiento: conservar los tweets con posibles problemas de codificación.
+Después del modelado retomé una de las decisiones que había tomado durante el preprocesamiento: conservar los tweets con posibles problemas de codificación.
 
-Quería entender cuántos registros estaban afectados, si estos problemas tenían un impacto sobre las predicciones y si reparar los textos podía mejorar los resultados.
+Quería entender si había sido una buena decisión, qué cantidad de textos estaban afectados y si reparar los caracteres podía mejorar las predicciones.
 
 ### Detección e impacto
 
-- Identifiqué 9.739 tweets con posibles problemas de codificación, equivalentes al 0,63 % del dataset preprocesado.
+Profundicé el análisis sobre la totalidad del dataset preprocesado.
+
+- Identifiqué 9.739 tweets con posibles problemas de codificación.
+- Estos representaban el 0,63 % del dataset preprocesado.
 - De estos registros, 2.945 pertenecían al TEST.
-- Los tres modelos evaluados presentaron un menor rendimiento en los registros afectados.
+- Los tres modelos evaluados presentaron un menor rendimiento sobre los textos afectados.
 - Naive Bayes y Regresión Logística presentaron una disminución superior a 10 puntos porcentuales en el reconocimiento de sentimientos negativos.
-- También encontré textos en otros idiomas y casos de pérdida parcial de información.
+
+También encontré textos en otros idiomas y casos en los que parte de la información original parecía haberse perdido.
 
 ### Reparación de los textos
 
@@ -212,11 +285,13 @@ Para intentar recuperar los caracteres utilicé la biblioteca `ftfy`.
 
 La reparación permitió recuperar caracteres, nombres propios, símbolos y expresiones que podían aportar información sobre el sentimiento.
 
-De todas formas, que un texto no presente indicios residuales de problemas de codificación no significa necesariamente que haya recuperado toda su información original.
+De todas formas, la ausencia de indicios residuales no garantiza que se haya recuperado completamente el texto original.
 
-### Impacto sobre las predicciones
+### Evaluación del impacto sobre los modelos
 
-Para evaluar si la reparación mejoraba los resultados, volví a realizar las predicciones sobre los mismos 2.945 tweets afectados del TEST, utilizando los modelos y vectorizadores originales.
+Para evaluar si la reparación mejoraba las predicciones, volví a clasificar los mismos 2.945 tweets afectados del TEST.
+
+Mantuve los modelos, los vectorizadores y el procedimiento de limpieza originales, modificando únicamente los textos mediante la reparación.
 
 | Modelo | Accuracy original | Accuracy reparado | Diferencia |
 |---|---:|---:|---:|
@@ -224,7 +299,7 @@ Para evaluar si la reparación mejoraba los resultados, volví a realizar las pr
 | Regresión Logística | 76,37 % | 76,30 % | -0,07 pp |
 | TextBlob | 59,22 % | 59,69 % | +0,48 pp |
 
-También comparé individualmente las predicciones para entender cuántos errores se corregían y cuántos errores nuevos aparecían.
+Además de comparar las métricas, analicé individualmente las predicciones para entender cuántos errores se corregían y cuántos errores nuevos aparecían.
 
 | Modelo | Errores corregidos | Nuevos errores | Balance |
 |---|---:|---:|---:|
@@ -232,58 +307,67 @@ También comparé individualmente las predicciones para entender cuántos errore
 | Regresión Logística | 58 | 60 | -2 |
 | TextBlob | 54 | 40 | +14 |
 
-Lo que me pareció interesante de este análisis es que, aunque la reparación permitió mejorar la representación de los textos, esto no necesariamente mejoró las predicciones.
+### Interpretación de los resultados
+
+Inicialmente esperaba que recuperar información de los textos pudiera mejorar las predicciones. Sin embargo, los resultados mostraron que esto no necesariamente ocurre cuando se trabaja con modelos previamente entrenados.
 
 Una posible explicación es que los modelos supervisados hayan aprendido asociaciones con palabras o caracteres que presentaban problemas de codificación durante el entrenamiento.
 
 TextBlob, en cambio, no fue entrenado sobre este dataset.
 
-Decidí conservar el dataset y los resultados originales, ya que este análisis se realizó durante la inferencia y no permite determinar qué pasaría si volviera a entrenar los modelos utilizando los textos reparados desde el inicio.
+Finalmente, decidí conservar el dataset y los resultados originales.
 
-## Ampliación de la evaluación del LLM
+El análisis me permitió revisar una decisión tomada durante el preprocesamiento, aunque queda pendiente evaluar qué sucedería si la reparación se realizara desde el inicio y se volvieran a entrenar los modelos.
 
-Uno de los puntos que todavía estoy trabajando es la clasificación de los 461.142 tweets del TEST mediante GPT-OSS 20B.
+## Ejecución y organización de los archivos
 
-Inicialmente trabajé con la API de Groq, pero las limitaciones de ejecución y las dificultades que tuve durante los últimos días me llevaron a buscar una alternativa.
+Desarrollé el trabajo principalmente utilizando Python y Google Colab.
 
-Actualmente estoy trabajando con llama.cpp y Kaggle para aprovechar los recursos gratuitos de GPU disponibles.
+A medida que fui avanzando, guardé los datasets procesados, modelos, vectorizadores y resultados intermedios en archivos Parquet, CSV, JSON y Joblib.
 
-Para evitar volver a perder el trabajo realizado, implementé un procesamiento por bloques con guardados intermedios y respaldos persistentes. Esto me permite continuar la clasificación en distintas sesiones sin tener que repetir las predicciones ya realizadas.
+Esto me permitió separar las distintas etapas y recuperar resultados sin tener que repetir procesos que requieren mucho tiempo de ejecución.
 
-Una vez terminado el procesamiento, voy a actualizar las métricas, los tiempos de ejecución, el análisis de errores y la comparación de los cuatro modelos sobre el TEST completo.
+Utilicé GitHub para compartir el código y los resultados necesarios para reproducir parte del trabajo, y Google Drive para almacenar los datasets y archivos de mayor tamaño.
 
-## Ejecución de las notebooks
+La notebook 06 puede ejecutarse directamente recuperando los resultados desde GitHub, sin necesidad de:
 
-El trabajo fue desarrollado principalmente en Python y Google Colab. Para la ampliación de la evaluación del LLM también estoy utilizando Kaggle.
-
-Fui guardando los resultados intermedios en archivos Parquet, CSV, JSON y Joblib para evitar repetir procesos que requieren mucho tiempo de ejecución.
-
-- Las notebooks de procesamiento y modelado completo requieren los datos y archivos intermedios guardados en Google Drive.
-- La notebook del LLM contempla la clasificación mediante la API de Groq.
-- La notebook 06 puede ejecutarse directamente recuperando los resultados desde GitHub, sin necesidad de volver a entrenar los modelos, acceder a Google Drive o realizar consultas a Groq.
+- Volver a procesar el dataset completo.
+- Entrenar nuevamente los modelos.
+- Acceder a Google Drive.
+- Realizar nuevas consultas a la API de Groq.
 
 ## Conclusiones
 
-Hasta el momento, Regresión Logística fue el modelo que mejores resultados obtuvo, con un bajo tiempo de inferencia.
+Hasta el momento, Regresión Logística fue la alternativa que mejores resultados obtuvo, tanto en la evaluación sobre el TEST completo como en la comparación de los cuatro modelos.
 
-El LLM obtuvo resultados similares sobre la muestra de 1.000 tweets, aunque con un mayor tiempo de ejecución.
+El LLM obtuvo resultados cercanos sobre la muestra de 1.000 tweets, aunque con mayores tiempos de ejecución y recursos necesarios.
 
-Más allá de las métricas generales, me pareció interesante analizar los errores individuales y observar que los modelos pueden complementarse, ya que algunos clasifican correctamente tweets en los que otros fallan.
+Más allá de las métricas generales, me pareció interesante observar que cada modelo tiene diferentes fortalezas y limitaciones, y que pueden existir oportunidades para aprovechar la complementariedad entre sus predicciones.
 
-También pude observar cómo las decisiones tomadas durante el preprocesamiento pueden afectar el rendimiento de los modelos.
+También pude observar la importancia de las decisiones tomadas durante Discovery y Preprocesamiento, y cómo estas pueden afectar las etapas posteriores del trabajo.
 
-El análisis retrospectivo de los problemas de codificación me permitió revisar una decisión que había tomado al comienzo del trabajo. Si bien pude recuperar parte de la información de los textos, esto no se tradujo necesariamente en mejores predicciones.
-
-Queda pendiente completar la evaluación del LLM sobre el TEST completo para poder ampliar estas conclusiones.
+El análisis retrospectivo de los problemas de codificación fue un ejemplo de esto. Mejorar la representación de los textos no produjo necesariamente una mejora en las predicciones, lo que me llevó a conservar los resultados originales y plantear un nuevo experimento como posible mejora.
 
 ## Limitaciones y posibles mejoras
 
-A lo largo del trabajo fueron surgiendo algunos puntos que me gustaría seguir analizando:
+A medida que fui avanzando en el trabajo surgieron nuevos puntos que me gustaría seguir analizando:
 
 - Completar la evaluación del LLM sobre la totalidad del TEST.
-- Unificar los criterios utilizados para detectar problemas de codificación en Discovery y Preprocesamiento.
-- Reparar los problemas de codificación antes de la limpieza y volver a entrenar los modelos para evaluar su impacto.
-- Analizar los tweets en otros idiomas y su influencia sobre los resultados.
-- Evaluar si la incorporación de características adicionales, como negaciones, menciones y URLs, permite mejorar las predicciones.
-- Explorar alternativas que permitan aprovechar la complementariedad entre los modelos.
-- Realizar pruebas estadísticas para evaluar si las diferencias observadas entre los modelos son significativas.
+- Unificar los criterios de detección de problemas de codificación utilizados en Discovery y Preprocesamiento.
+- Reparar los textos antes de la limpieza y volver a entrenar los modelos para evaluar su impacto.
+- Analizar la presencia de tweets en otros idiomas.
+- Evaluar la incorporación de características adicionales, como negaciones, menciones y URLs.
+- Explorar estrategias que aprovechen la complementariedad entre los modelos.
+- Realizar pruebas estadísticas para evaluar las diferencias observadas entre los modelos.
+
+## Estado de la entrega - 02/12/2026
+
+Durante los últimos días tuve dificultades con la ejecución mediante la API de Groq y perdí gran parte del trabajo que había realizado para ampliar la evaluación del LLM.
+
+Actualmente estoy trabajando en una alternativa utilizando GPT-OSS 20B mediante llama.cpp y los recursos gratuitos de GPU disponibles en Kaggle.
+
+Para evitar volver a perder el trabajo realizado, implementé un procesamiento por bloques, con guardados intermedios y respaldos persistentes que me permiten continuar la clasificación en distintas sesiones sin repetir las predicciones ya realizadas.
+
+La evaluación de los modelos supervisados y TextBlob sobre el TEST completo está terminada, al igual que la comparación de los cuatro modelos sobre la muestra de 1.000 tweets.
+
+Estoy trabajando para completar la clasificación de los 461.142 tweets del TEST mediante el LLM y poder actualizar las métricas, los tiempos de ejecución, el análisis de errores y las conclusiones de la comparación final.
