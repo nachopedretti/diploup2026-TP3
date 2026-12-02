@@ -108,6 +108,18 @@ Debido a los tiempos de ejecución y las limitaciones de la API de Groq, se util
 \| Bag of Words + Naive Bayes | 77,30 % | 77,29 % |\
 \| TextBlob | 62,80 % | 62,66 % |\
 \
+
+### Ampliación de la evaluación del LLM (en desarrollo)
+
+Con el objetivo de realizar una comparación de los cuatro modelos sobre la totalidad del TEST, actualmente se está trabajando en una alternativa de ejecución de GPT-OSS 20B mediante llama.cpp, utilizando los recursos gratuitos de GPU disponibles en Kaggle.
+
+Esta alternativa busca superar las limitaciones de acceso de la API de Groq y ampliar la evaluación del LLM de 1.000 a 461.142 tweets.
+
+Debido al volumen de datos y a los recursos computacionales necesarios, se implementó un mecanismo de procesamiento por bloques, con guardados intermedios y respaldos persistentes que permiten continuar la clasificación en diferentes sesiones sin repetir las predicciones ya realizadas.
+
+La evaluación se encuentra en proceso. Una vez finalizada, se actualizarán las métricas, el análisis de errores, los tiempos de ejecución y la comparación final de los cuatro modelos.
+
+Hasta entonces, los resultados presentados corresponden a las evaluaciones completadas originalmente.
 \## Principales hallazgos de Modelado\
 \
 \- La ampliación del vocabulario, la incorporación de bigramas y la optimización de hiperparámetros permitieron mejorar el Accuracy de ambos modelos supervisados en más de 10 puntos porcentuales.\
