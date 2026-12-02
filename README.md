@@ -3,7 +3,9 @@
 
 ## Objetivo
 
-El objetivo del trabajo es analizar y clasificar el sentimiento de los tweets del dataset Sentiment140, comparando diferentes técnicas de procesamiento de lenguaje natural (NLP).
+Dividí el trabajo en seis notebooks para separar las distintas etapas, facilitar su ejecución y evitar repetir procesos de limpieza, entrenamiento y clasificación.
+
+Después incorporé una notebook adicional para ampliar la evaluación del LLM sobre la totalidad del TEST.
 
 Empecé con Discovery y EDA sin haber elegido todavía una de las opciones de desarrollo del TP. A medida que fui analizando los tweets positivos y negativos, las palabras más frecuentes y las características de los textos, fui orientando el trabajo hacia el análisis de sentimientos.
 
@@ -27,6 +29,7 @@ Dividí el trabajo en seis notebooks para separar las distintas etapas, facilita
 | [03 - Modelado Supervisado](notebooks/TP3_03_Modelado_Supervisado.ipynb) | Entrenamiento, experimentación y optimización de los modelos supervisados. Análisis retrospectivo de los problemas de codificación. |
 | [04 - TextBlob](notebooks/TP3_04_TextBlob.ipynb) | Clasificación mediante polaridad y evaluación de resultados. |
 | [05 - LLM](notebooks/TP3_05_LLM.ipynb) | Clasificación mediante GPT-OSS 20B. |
+| [05B - LLM Testeo Completo](notebooks/TP3_05B_LLM_Testeo_Completo.ipynb) | Ampliación de la evaluación del LLM mediante llama.cpp y GPU en Kaggle. En desarrollo. |
 | [06 - Comparación Final](notebooks/TP3_06_Comparacion_Final.ipynb) | Comparación de métricas, errores, tiempos de ejecución y recursos. |
 
 ## 01 - Discovery y EDA
@@ -201,6 +204,20 @@ El resultado obtenido fue cercano al de Regresión Logística sobre la misma mue
 
 Actualmente estoy trabajando en la ampliación de esta evaluación sobre la totalidad del TEST.
 
+### 05B - Ampliación de la evaluación del LLM (en desarrollo)
+
+Para intentar realizar una comparación de los cuatro modelos sobre la totalidad del TEST, empecé a trabajar con una alternativa a la API de Groq.
+
+Estoy utilizando GPT-OSS 20B mediante llama.cpp y los recursos gratuitos de GPU disponibles en Kaggle.
+
+Durante esta etapa estuve experimentando con diferentes configuraciones de inferencia, buscando reducir los tiempos de ejecución y aprovechar los recursos disponibles.
+
+Debido a la cantidad de tweets que deben clasificarse y a las limitaciones de tiempo de uso de las GPU, implementé un procesamiento por bloques, con guardados intermedios y respaldos persistentes.
+
+Si bien mantuve el mismo modelo y prompt, el cambio en el motor de inferencia y la utilización de una versión cuantizada del modelo me llevaron a realizar nuevamente las predicciones, sin combinar los resultados obtenidos mediante Groq con los de Kaggle.
+
+Esta etapa se encuentra actualmente en desarrollo.
+
 ## 06 - Comparación de modelos
 
 Para la comparación tuve en cuenta no solamente las métricas generales, sino también los errores individuales, los tiempos de ejecución y los recursos necesarios para cada alternativa.
@@ -338,7 +355,7 @@ La notebook 06 puede ejecutarse directamente recuperando los resultados desde Gi
 
 ## Conclusiones
 
-Hasta el momento, Regresión Logística fue la alternativa que mejores resultados obtuvo, tanto en la evaluación sobre el TEST completo como en la comparación de los cuatro modelos.
+Hasta el momento, Regresión Logística fue la alternativa que mejores resultados obtuvo, tanto en la evaluación de los tres modelos sobre el TEST completo como en la comparación de los cuatro modelos sobre la muestra de 1.000 tweets.
 
 El LLM obtuvo resultados cercanos sobre la muestra de 1.000 tweets, aunque con mayores tiempos de ejecución y recursos necesarios.
 
@@ -360,14 +377,12 @@ A medida que fui avanzando en el trabajo surgieron nuevos puntos que me gustarí
 - Explorar estrategias que aprovechen la complementariedad entre los modelos.
 - Realizar pruebas estadísticas para evaluar las diferencias observadas entre los modelos.
 
-## Estado de la entrega - 02/12/2026
+## Estado actual del trabajo
 
-Durante los últimos días tuve dificultades con la ejecución mediante la API de Groq y perdí gran parte del trabajo que había realizado para ampliar la evaluación del LLM.
+La evaluación de los modelos supervisados y TextBlob sobre el TEST completo está terminada, al igual que la comparación de los cuatro modelos sobre la muestra estratificada de 1.000 tweets.
 
-Actualmente estoy trabajando en una alternativa utilizando GPT-OSS 20B mediante llama.cpp y los recursos gratuitos de GPU disponibles en Kaggle.
+Actualmente estoy trabajando en la ampliación de la evaluación del LLM sobre los 461.142 tweets del TEST.
 
-Para evitar volver a perder el trabajo realizado, implementé un procesamiento por bloques, con guardados intermedios y respaldos persistentes que me permiten continuar la clasificación en distintas sesiones sin repetir las predicciones ya realizadas.
+Una vez finalizada esta etapa, podré actualizar las métricas, los tiempos de ejecución, el análisis de errores y las conclusiones de la comparación final.
 
-La evaluación de los modelos supervisados y TextBlob sobre el TEST completo está terminada, al igual que la comparación de los cuatro modelos sobre la muestra de 1.000 tweets.
-
-Estoy trabajando para completar la clasificación de los 461.142 tweets del TEST mediante el LLM y poder actualizar las métricas, los tiempos de ejecución, el análisis de errores y las conclusiones de la comparación final.
+Hasta entonces, los resultados presentados corresponden a las evaluaciones ya completadas.
