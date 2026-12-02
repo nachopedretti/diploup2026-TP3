@@ -13,6 +13,7 @@ Se utilizó el dataset Sentiment140 con 1.600.000 tweets, clasificados en dos ca
 - Entrenamiento y optimización de modelos supervisados.
 - Evaluación de TextBlob.
 - Clasificación mediante un LLM utilizando la API de Groq.
+- Ampliación de la evaluación del LLM al TEST completo utilizando GPU en Kaggle.
 - Comparación de resultados, errores y tiempos de ejecución.
 
 ## Principales hallazgos de Discovery
@@ -57,18 +58,19 @@ Se verificó que el dataset generado coincide exactamente con el utilizado poste
 
 ## Organización
 
-El trabajo se dividió en seis notebooks para facilitar su ejecución y evitar repetir procesos que no son necesarios.
+El trabajo se organizó en seis notebooks principales y una notebook adicional destinada a ampliar la evaluación del LLM al TEST completo.
 
 - [01 - Discovery](notebooks/TP3_01_Discovery.ipynb): Análisis exploratorio del dataset.
 - [02 - Preprocessing](notebooks/TP3_02_Preprocessing.ipynb): Limpieza y preparación de los datos.
 - [03 - Modelado Supervisado](notebooks/TP3_03_Modelado_Supervisado.ipynb): Entrenamiento y optimización de Naive Bayes y Regresión Logística. Análisis retrospectivo de los problemas de codificación.
 - [04 - TextBlob](notebooks/TP3_04_TextBlob.ipynb): Análisis y clasificación mediante polaridad.
-- [05 - LLM](notebooks/TP3_05_LLM.ipynb): Clasificación mediante GPT-OSS 20B.
+- [05 - LLM](notebooks/TP3_05_LLM.ipynb): Clasificación mediante GPT-OSS 20B utilizando la API de Groq.
+- **05B - LLM Testeo Completo:** Evaluación ampliada de GPT-OSS 20B mediante llama.cpp y GPU en Kaggle. Actualmente en ejecución.
 - [06 - Comparación Final](notebooks/TP3_06_Comparacion_Final.ipynb): Comparación de métricas, errores y recursos computacionales.
 
 ## Modelado y evaluación
 
-Para el modelado definitivo se utilizó la totalidad del dataset obtenido después del preprocesamiento.
+Para el modelado definitivo se utilizó la totalidad del dataset obtenido después del preprocesamiento, respetando la separación entre entrenamiento y evaluación.
 
 | Partición | Cantidad de tweets |
 |---|---:|
@@ -96,26 +98,156 @@ Una vez seleccionadas las configuraciones finales, los modelos supervisados fuer
 | TF-IDF + Regresión Logística | 81,16 % | 81,16 % |
 | Bag of Words + Naive Bayes | 79,57 % | 79,57 % |
 | TextBlob | 62,31 % | 62,18 % |
+| LLM GPT-OSS 20B (Kaggle) | En evaluación | En evaluación |
 
 ### Comparación de los cuatro modelos
 
-Debido a los tiempos de ejecución y las limitaciones de la API de Groq, se utilizó una misma muestra estratificada de 1.000 tweets del TEST para comparar los cuatro modelos.
+En una primera etapa, debido a los tiempos de ejecución y las limitaciones de la API de Groq, se utilizó una misma muestra estratificada de 1.000 tweets del TEST para comparar los cuatro modelos.
 
 | Modelo | Accuracy | F1 Macro |
 |---|---:|---:|
 | TF-IDF + Regresión Logística | 79,60 % | 79,60 % |
-| LLM GPT-OSS 20B | 78,70 % | 78,70 % |
+| LLM GPT-OSS 20B (Groq) | 78,70 % | 78,70 % |
 | Bag of Words + Naive Bayes | 77,30 % | 77,29 % |
 | TextBlob | 62,80 % | 62,66 % |
+
+Posteriormente se inició una evaluación ampliada del LLM con el objetivo de clasificar la totalidad de los 461.142 tweets del TEST y realizar una comparación de los cuatro modelos sobre el mismo conjunto de datos.
+
+## Ampliación de la evaluación del LLM
+
+### Motivación
+
+La evaluación inicial mediante la API de Groq permitió incorporar un LLM a la comparación de modelos, aunque las restricciones de acceso gratuito limitaron la cantidad de tweets evaluados.
+
+Para superar esta limitación se investigaron alternativas que permitieran ejecutar el modelo sin depender de una API externa de inferencia ni incurrir en costos monetarios adicionales.
+
+Se decidió utilizar los recursos gratuitos de GPU disponibles en Kaggle y ejecutar GPT-OSS 20B mediante llama.cpp.
+
+El objetivo es evaluar el LLM sobre la totalidad del TEST, utilizando los mismos textos preprocesados y los mismos identificadores empleados en la evaluación de los otros tres modelos.
+
+### Configuración del entorno
+
+| Parámetro | Configuración |
+|---|---|
+| Modelo | GPT-OSS 20B |
+| Repositorio del modelo | ggml-org/gpt-oss-20b-GGUF |
+| Formato | GGUF |
+| Cuantización | MXFP4 |
+| Tamaño del modelo | 11,28 GiB |
+| Motor de inferencia | llama.cpp |
+| Entorno de ejecución | Kaggle |
+| GPU | 2 NVIDIA Tesla T4 |
+| Temperatura | 0 |
+| Nivel de razonamiento | Low |
+| Tokens máximos de salida | 512 |
+| Tokens máximos de reintento | Hasta 768, según el contexto disponible |
+| Cantidad máxima de intentos | 2 |
+| Contexto por slot | 1.024 tokens |
+
+Se mantuvo el mismo prompt utilizado en la evaluación mediante Groq, solicitando al modelo que clasifique cada tweet como NEGATIVE o POSITIVE, considerando el contexto, las negaciones, el sarcasmo, el lenguaje informal y los sentimientos mixtos.
+
+Las respuestas fueron convertidas a las etiquetas originales del dataset:
+
+- NEGATIVE: 0.
+- POSITIVE: 4.
+
+Se decidió generar nuevamente todas las predicciones mediante este entorno, incluyendo los tweets previamente evaluados con Groq, para evitar combinar resultados obtenidos mediante diferentes motores de inferencia.
+
+### Pruebas de rendimiento
+
+Antes de iniciar el procesamiento completo se realizaron diferentes pruebas para determinar cómo aprovechar los recursos disponibles.
+
+Se evaluaron distintas cantidades de solicitudes simultáneas y dos configuraciones principales:
+
+- Una instancia del modelo distribuida entre ambas GPU.
+- Dos instancias independientes del modelo, utilizando una GPU para cada instancia.
+
+Sobre una misma muestra de 1.000 tweets se obtuvieron los siguientes resultados:
+
+| Configuración | Tiempo | Tweets por segundo | Respuestas válidas |
+|---|---:|---:|---:|
+| Una instancia distribuida entre dos GPU | 251,12 s | 3,98 | 999 |
+| Dos instancias independientes | 235,61 s | 4,24 | 1.000 |
+
+Se seleccionó la segunda configuración debido a su mayor rendimiento y a la obtención de respuestas válidas para todos los tweets de la prueba.
+
+También se compararon las predicciones de ambas configuraciones. Sobre los 999 tweets con respuestas válidas en ambos casos, se observó una coincidencia del 96,90 %.
+
+Este resultado permitió observar que diferentes configuraciones de inferencia pueden producir diferencias en las respuestas, incluso utilizando el mismo modelo base, prompt y temperatura.
+
+La coincidencia entre configuraciones no constituye una medida de Accuracy, ya que en esta prueba se compararon las predicciones entre sí y no con las etiquetas reales.
+
+### Configuración seleccionada
+
+| Parámetro | Configuración |
+|---|---:|
+| Instancias independientes | 2 |
+| GPU por instancia | 1 |
+| Slots por instancia | 16 |
+| Trabajadores concurrentes | 64 |
+| Tamaño de lote | 128 tweets |
+| Duración prevista por bloque | 6 horas |
+| Guardado local | Aproximadamente cada 1.000 predicciones |
+| Respaldo persistente | Cada 30 minutos |
+| Margen previsto para finalizar el bloque | 5 minutos |
+
+### Procesamiento y recuperación de resultados
+
+Debido al volumen de datos y a las limitaciones de duración de las sesiones de Kaggle, se implementó un mecanismo de procesamiento por bloques.
+
+Este mecanismo permite:
+
+- Procesar solicitudes concurrentes utilizando ambas GPU.
+- Validar las respuestas obtenidas.
+- Realizar reintentos cuando el modelo no devuelve una respuesta válida.
+- Guardar las predicciones acumuladas en archivos Parquet.
+- Actualizar periódicamente un dataset privado de Kaggle.
+- Descargar nuevamente los respaldos y verificar que coincidan exactamente con los resultados locales.
+- Recuperar el procesamiento desde una nueva sesión sin repetir las predicciones válidas.
+- Mantener pendientes los tweets que no pudieron clasificarse correctamente después de los reintentos.
+
+Durante las pruebas se observó que la creación de una nueva versión del dataset no garantiza su disponibilidad inmediata para descargar. Por este motivo se incorporó un mecanismo de espera y verificación de los respaldos persistentes.
+
+También se estableció una detención preventiva cuando más del 10 % de las respuestas de un lote resultan inválidas.
+
+### Estado de avance
+
+**Última actualización: 02/12/2026. Primer bloque completado.**
+
+| Indicador | Resultado |
+|---|---:|
+| Total de tweets del TEST | 461.142 |
+| Predicciones válidas iniciales | 1.100 |
+| Predicciones nuevas del primer bloque | 83.322 |
+| Predicciones válidas acumuladas | 84.422 |
+| Predicciones pendientes | 376.720 |
+| Avance acumulado | 18,31 % |
+| Duración del primer bloque | 5 h 55 min 33 s |
+| Rendimiento efectivo | 3,91 tweets/s |
+| Respaldos persistentes durante el bloque | 12 |
+| Predicciones respaldadas y verificadas | 84.422 |
+| Costo monetario directo del procesamiento | USD 0 |
+
+El primer bloque finalizó correctamente y se verificó la integridad de todas las predicciones acumuladas.
+
+El rendimiento efectivo fue ligeramente inferior al obtenido durante las pruebas iniciales, debido a que el procesamiento completo también contempla guardados, reintentos y verificaciones de los respaldos.
+
+A partir del rendimiento observado, se estimó un tiempo restante de procesamiento de aproximadamente 26 horas y 47 minutos, sin considerar los tiempos de inicialización de nuevas sesiones.
+
+La finalización de esta evaluación depende de la disponibilidad de recursos gratuitos de GPU en Kaggle.
+
+Los resultados de esta ampliación serán incorporados a la comparación final una vez completado el procesamiento y verificadas las predicciones sobre la totalidad del TEST.
 
 ## Principales hallazgos de Modelado
 
 - La ampliación del vocabulario, la incorporación de bigramas y la optimización de hiperparámetros permitieron mejorar el Accuracy de ambos modelos supervisados en más de 10 puntos porcentuales.
-- Regresión Logística obtuvo los mejores resultados tanto en el TEST completo como en la comparación final de los cuatro modelos.
+- Regresión Logística obtuvo los mejores resultados entre los tres modelos evaluados sobre el TEST completo y en la comparación inicial de los cuatro modelos sobre 1.000 tweets.
 - Más del 95 % del tiempo de vectorización y entrenamiento final de los modelos supervisados correspondió a la vectorización.
 - TextBlob presentó dificultades para clasificar tweets con polaridad igual a cero.
-- El LLM logró clasificar correctamente 114 tweets en los que Regresión Logística falló. A su vez, Regresión Logística clasificó correctamente 123 tweets en los que falló el LLM.
+- En la muestra evaluada mediante Groq, el LLM logró clasificar correctamente 114 tweets en los que Regresión Logística falló. A su vez, Regresión Logística clasificó correctamente 123 tweets en los que falló el LLM.
 - En 52 de los 1.000 tweets evaluados fallaron los cuatro modelos. En algunos de estos casos se observaron sentimientos mixtos, sarcasmo, ambigüedad y posibles inconsistencias en las etiquetas.
+- La ejecución del LLM mediante dos GPU independientes permitió mejorar el rendimiento respecto de la configuración que distribuía una única instancia del modelo entre ambas GPU.
+- La utilización de checkpoints y respaldos persistentes permitió organizar la evaluación del LLM en diferentes sesiones, evitando repetir las predicciones ya realizadas.
 
 Estos resultados permitieron observar las fortalezas y limitaciones de cada alternativa, más allá de las métricas generales de clasificación.
 
@@ -172,19 +304,27 @@ Se decidió conservar el dataset y los resultados originales. El experimento se 
 
 ## Ejecución
 
-- Desarrollado utilizando Python y Google Colab.
+- Desarrollado utilizando Python, Google Colab y Kaggle.
 - Se guardaron los resultados intermedios en archivos Parquet, CSV, JSON y Joblib para evitar repetir los procesos de entrenamiento y clasificación.
-- La notebook 06 puede ejecutarse directamente recuperando los resultados desde GitHub, sin necesidad de entrenar los modelos, acceder a Google Drive o realizar consultas a Groq.
+- La notebook 06 puede ejecutarse directamente recuperando los resultados de la comparación inicial desde GitHub, sin necesidad de entrenar los modelos, acceder a Google Drive o realizar consultas a Groq.
 - Las notebooks de procesamiento y modelado completo requieren los datos y archivos intermedios guardados en Google Drive.
+- La notebook 05B utiliza llama.cpp, el modelo GPT-OSS 20B en formato GGUF y dos GPU Tesla T4 disponibles en Kaggle.
+- Para la evaluación ampliada del LLM se utilizan datasets privados de Kaggle, tanto para recuperar los textos del TEST como para almacenar las predicciones acumuladas.
+- El procesamiento del LLM puede continuar en diferentes sesiones mediante la recuperación del último respaldo persistente.
 
 ## Conclusiones
 
-- Regresión Logística presentó los mejores resultados en la comparación final, con un bajo tiempo de inferencia.
-- El LLM obtuvo resultados similares, aunque con un mayor tiempo de ejecución.
+- Regresión Logística presentó los mejores resultados en las comparaciones completadas hasta el momento, con un bajo tiempo de inferencia.
+- El LLM obtuvo resultados similares en la evaluación inicial de 1.000 tweets, aunque con un mayor tiempo de ejecución.
 - Se observó complementariedad entre los modelos, ya que algunos lograron clasificar correctamente tweets en los que otros fallaron.
 - Las decisiones de preprocesamiento pueden afectar tanto la calidad de los datos como el rendimiento de los modelos.
 - La reparación de los problemas de codificación durante la inferencia no produjo una mejora generalizada en las métricas.
-- La comparación permitió analizar no solamente las métricas de clasificación, sino también los errores, los tiempos de ejecución y los recursos necesarios para cada alternativa.comparación permitió analizar
+- La comparación permitió analizar no solamente las métricas de clasificación, sino también los errores, los tiempos de ejecución y los recursos necesarios para cada alternativa.
+- La utilización de recursos gratuitos de GPU permitió ampliar la evaluación del LLM sin depender de las restricciones de una API externa de inferencia.
+- Las pruebas de rendimiento permitieron seleccionar una configuración que aprovecha ambas GPU de manera independiente.
+- La implementación de checkpoints y respaldos persistentes permitió realizar un procesamiento de larga duración y recuperar los resultados entre diferentes sesiones.
+
+La evaluación del LLM sobre el TEST completo permitirá determinar si los resultados observados en la muestra inicial se mantienen al ampliar la cantidad de tweets evaluados.
 
 ## Limitaciones y posibles mejoras
 
@@ -193,4 +333,9 @@ Se decidió conservar el dataset y los resultados originales. El experimento se 
 - Analizar la presencia de tweets en otros idiomas y su influencia sobre los resultados.
 - Evaluar la incorporación de características adicionales, como negaciones, menciones y URLs.
 - Explorar estrategias que aprovechen la complementariedad observada entre los modelos.
-- Ampliar la evaluación del LLM y realizar pruebas estadísticas para determinar la relevancia de las diferencias observadas.
+- Completar la evaluación del LLM sobre los 461.142 tweets del TEST.
+- Actualizar la comparación de métricas, errores y tiempos de ejecución una vez finalizada la evaluación ampliada.
+- Analizar las posibles diferencias entre las predicciones obtenidas mediante Groq y llama.cpp sobre los mismos tweets.
+- Realizar pruebas estadísticas para determinar la relevancia de las diferencias observadas entre los modelos.
+- Considerar las limitaciones de disponibilidad de GPU y duración de las sesiones gratuitas de Kaggle.
+- Tener en cuenta las diferencias de hardware, concurrencia y modalidad de ejecución al comparar los tiempos de inferencia de los modelos.
