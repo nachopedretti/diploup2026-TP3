@@ -130,7 +130,7 @@ Para el modelado definitivo utilicé la totalidad del dataset preprocesado.
 | TRAIN (70 %) | 1.075.998 |
 | TEST (30 %) | 461.142 |
 
-Durante la optimización utilicé una partición interna de validación obtenida del TRAIN, evitando utilizar el TEST para seleccionar las configuraciones finales.
+Mantuve la división original entre TRAIN y TEST. Durante la optimización utilicé una parte del TRAIN para validar las distintas configuraciones, reservando el TEST para la evaluación final.
 
 ### Experimentación y optimización
 
