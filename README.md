@@ -16,8 +16,9 @@ Además de comparar las métricas de clasificación, me interesaba entender qué
 ## Organización del trabajo
 
 Dividí inicialmente el trabajo en seis notebooks para separar las distintas etapas, facilitar su ejecución y evitar repetir procesos de limpieza, entrenamiento y clasificación.
-**Posteriormente incorporé una séptima notebook para avanzar con la evaluación del LLM sobre la totalidad del TEST.
-**
+
+Posteriormente incorporé una séptima notebook para avanzar con la evaluación del LLM sobre la totalidad del TEST.
+
 | Notebook | Contenido |
 |---|---|
 | [01 - Discovery](notebooks/TP3_01_Discovery.ipynb) | Discovery y análisis exploratorio de los datos. |
@@ -48,7 +49,7 @@ Para el análisis de los textos utilicé TweetTokenizer de NLTK.
 
 ### Principales hallazgos
 
-No encontré grandes diferencias en la longitud de los tweets positivos y negativos, pero sí diferencias en algunas características de los textos.
+No encontré grandes diferencias en la longitud de los tweets positivos y negativos, pero sí en algunas características de los textos.
 
 | Característica | Positivos | Negativos |
 |---|---:|---:|
@@ -63,8 +64,6 @@ Estos resultados me llevaron a prestar especial atención a las negaciones duran
 
 ## 02 - Preprocesamiento
 
-Empecé eliminando las menciones a usuarios, las URLs y el símbolo # de los hashtags, conservando la palabra. También pasé los textos a minúsculas.
-
 Una de las primeras dificultades que encontré fue que tweets que originalmente eran diferentes quedaban iguales después de la limpieza. Otros quedaban vacíos o solamente con signos.
 
 Esto me llevó a revisar si estaba eliminando demasiada información y qué impacto podía tener la limpieza sobre el análisis de sentimientos.
@@ -73,9 +72,9 @@ Esto me llevó a revisar si estaba eliminando demasiada información y qué impa
 
 - Eliminar textos duplicados y vacíos.
 - Eliminar textos idénticos con etiquetas de sentimiento diferentes.
-- Normalizar los textos.
+- Normalizar los textos y pasarlos a minúsculas.
 - Eliminar URLs y menciones.
-- Conservar el contenido de los hashtags.
+- Eliminar el símbolo # de los hashtags, conservando la palabra.
 - Conservar las negaciones.
 - Evitar la eliminación generalizada de stopwords.
 - Conservar inicialmente los textos con posibles problemas de codificación.
@@ -115,9 +114,7 @@ Esta fue una de las decisiones que retomé después del modelado para evaluar su
 | Eliminados | 62.860 | 3,93 % |
 | Preprocesado | 1.537.140 | 96,07 % |
 
-Después del preprocesamiento conservé el 96,07 % del dataset original.
-
-También verifiqué que el dataset generado coincidiera exactamente con el utilizado posteriormente en Modelado.
+Verifiqué que el dataset generado coincidiera exactamente con el utilizado posteriormente en Modelado.
 
 ## 03 - Modelado supervisado
 
@@ -143,8 +140,6 @@ Durante el modelado fui modificando las configuraciones iniciales para evaluar e
 - La incorporación de bigramas.
 - Las técnicas de vectorización.
 - Los hiperparámetros de cada modelo.
-
-Me interesaba entender cuánto podía mejorar el rendimiento de los modelos modificando la representación de los textos y sus parámetros, sin cambiar el dataset utilizado.
 
 ### Configuraciones finales
 
@@ -198,8 +193,6 @@ La idea fue utilizar exactamente los mismos tweets para comparar las prediccione
 
 El resultado obtenido fue cercano al de Regresión Logística sobre la misma muestra, aunque con mayores tiempos de ejecución y recursos necesarios para realizar las predicciones.
 
-Actualmente estoy trabajando en la ampliación de esta evaluación sobre la totalidad del TEST.
-
 ### 05B - Evaluación del LLM sobre el TEST completo
 
 Luego de perder parte del trabajo realizado anteriormente, retomé el procesamiento del LLM en Kaggle con el objetivo de cumplir con la consigna de trabajar con la totalidad de los datos.
@@ -210,7 +203,7 @@ Durante esta etapa experimenté con diferentes configuraciones de inferencia par
 
 Implementé un procesamiento por bloques, con guardados intermedios y respaldos persistentes, que me permitió recuperar los resultados ante interrupciones y reinicios del entorno.
 
-Mantuve el mismo modelo y prompt, pero debido al cambio en el motor de inferencia decidí realizar nuevamente las predicciones, sin combinar los resultados de Groq con los de Kaggle.
+Mantuve el mismo modelo y prompt, pero debido al cambio en el motor de inferencia y la utilización de una versión cuantizada decidí realizar nuevamente las predicciones, sin combinar los resultados de Groq con los de Kaggle.
 
 | Indicador | Resultado |
 |---|---:|
@@ -220,11 +213,9 @@ Mantuve el mismo modelo y prompt, pero debido al cambio en el motor de inferenci
 | Porcentaje procesado | 76,26 % |
 | Tokens registrados | 74.050.606 |
 
-Al momento de la entrega agoté la cuota gratuita de GPU de Kaggle. Incorporé los resultados obtenidos a la comparación final y completaré el procesamiento cuando se renueve la cuota.
+Al momento de la entrega agoté la cuota gratuita de GPU de Kaggle. Incorporé los resultados obtenidos a la comparación final.
 
 ## 06 - Comparación de modelos
-
-Para la comparación tuve en cuenta no solamente las métricas generales, sino también los errores individuales, los tiempos de ejecución y los recursos necesarios para cada alternativa.
 
 ### Evaluación sobre el TEST completo
 
@@ -237,9 +228,7 @@ Cantidad de tweets evaluados: 461.142.
 | TextBlob | 62,31 % | 62,18 % |
 | GPT-OSS 20B | Pendiente | Pendiente |
 
-### Comparación de los cuatro modelos
-
-Cantidad de tweets evaluados: 1.000.
+### Comparación de los cuatro modelos sobre 1.000 tweets
 
 | Modelo | Accuracy | F1 Macro |
 |---|---:|---:|
@@ -248,9 +237,7 @@ Cantidad de tweets evaluados: 1.000.
 | Bag of Words + Naive Bayes | 77,30 % | 77,29 % |
 | TextBlob | 62,80 % | 62,66 % |
 
-Regresión Logística obtuvo los mejores resultados en ambas evaluaciones realizadas.
-
-Sin embargo, la diferencia entre Regresión Logística y el LLM fue de solamente 0,90 puntos porcentuales sobre la muestra común.
+La diferencia entre Regresión Logística y el LLM fue de solamente 0,90 puntos porcentuales de Accuracy sobre la muestra común.
 
 ### Análisis de errores y complementariedad
 
@@ -262,8 +249,6 @@ Además de comparar el Accuracy y F1 Macro, me interesaba entender si los modelo
 | Aciertos de Regresión Logística en errores del LLM | 123 |
 | Errores compartidos por los cuatro modelos | 52 |
 
-Si bien Regresión Logística obtuvo un mejor resultado general, el LLM pudo clasificar correctamente 114 tweets en los que este modelo falló.
-
 Al revisar algunos de los 52 tweets en los que fallaron los cuatro modelos, encontré casos de:
 
 - Sentimientos mixtos.
@@ -272,14 +257,6 @@ Al revisar algunos de los 52 tweets en los que fallaron los cuatro modelos, enco
 - Posibles inconsistencias en las etiquetas originales.
 
 Esto me permitió observar que modelos con métricas similares no necesariamente clasifican correctamente los mismos textos.
-
-También abre la posibilidad de seguir trabajando sobre estrategias que aprovechen la complementariedad entre los modelos.
-
-## Análisis retrospectivo de los problemas de codificación
-
-Después del modelado retomé una de las decisiones que había tomado durante el preprocesamiento: conservar los tweets con posibles problemas de codificación.
-
-Quería entender si había sido una buena decisión, qué cantidad de textos estaban afectados y si reparar los caracteres podía mejorar las predicciones.
 
 ### Comparación de los cuatro modelos sobre 351.645 tweets
 
@@ -312,16 +289,32 @@ Uno de los resultados que más me llamó la atención fue que el LLM logró reso
 
 Además, fue el modelo con mayor cantidad de aciertos exclusivos, a pesar de ocupar el tercer lugar en las métricas generales.
 
-Estos resultados me llevan a considerar la posibilidad de trabajar con estrategias que aprovechen la complementariedad entre los modelos.
+### Recursos utilizados por el LLM
+
+| Indicador | Resultado |
+|---|---:|
+| Tokens promedio por tweet | 210,58 |
+| Tiempo medio de respuesta | 11,04 segundos |
+| Tweets que necesitaron un segundo intento | 164 |
+| Tokens estimados para completar el TEST | 97.108.859 |
+
+El procesamiento en paralelo con dos GPU permitió reducir los tiempos totales de ejecución.
+
+La suma de los tiempos individuales de respuesta no equivale al tiempo real de procesamiento debido a la ejecución en paralelo.
 
 La evaluación del LLM todavía es parcial. También debe tenerse en cuenta el cambio en el entorno de inferencia respecto de la comparación inicial realizada mediante Groq.
+
+## Análisis retrospectivo de los problemas de codificación
+
+Después del modelado retomé una de las decisiones que había tomado durante el preprocesamiento: conservar los tweets con posibles problemas de codificación.
+
+Quería entender si había sido una buena decisión, qué cantidad de textos estaban afectados y si reparar los caracteres podía mejorar las predicciones.
 
 ### Detección e impacto
 
 Profundicé el análisis sobre la totalidad del dataset preprocesado.
 
-- Identifiqué 9.739 tweets con posibles problemas de codificación.
-- Estos representaban el 0,63 % del dataset preprocesado.
+- Identifiqué 9.739 tweets con posibles problemas de codificación, que representaban el 0,63 % del dataset preprocesado.
 - De estos registros, 2.945 pertenecían al TEST.
 - Los tres modelos evaluados presentaron un menor rendimiento sobre los textos afectados.
 - Naive Bayes y Regresión Logística presentaron una disminución superior a 10 puntos porcentuales en el reconocimiento de sentimientos negativos.
@@ -371,62 +364,48 @@ Una posible explicación es que los modelos supervisados hayan aprendido asociac
 
 TextBlob, en cambio, no fue entrenado sobre este dataset.
 
-Finalmente, decidí conservar el dataset y los resultados originales.
-
-El análisis me permitió revisar una decisión tomada durante el preprocesamiento, aunque queda pendiente evaluar qué sucedería si la reparación se realizara desde el inicio y se volvieran a entrenar los modelos.
+Finalmente, decidí conservar el dataset y los resultados originales. Queda pendiente evaluar qué sucedería si la reparación se realizara desde el inicio y se volvieran a entrenar los modelos.
 
 ## Ejecución y organización de los archivos
 
-Desarrollé el trabajo principalmente utilizando Python y Google Colab.
+Desarrollé el trabajo utilizando Python, Google Colab y Kaggle.
 
-A medida que fui avanzando, guardé los datasets procesados, modelos, vectorizadores y resultados intermedios en archivos Parquet, CSV, JSON y Joblib.
+Guardé los datasets procesados, modelos, vectorizadores y resultados intermedios en archivos Parquet, CSV, JSON y Joblib para evitar repetir procesos que requieren mucho tiempo de ejecución.
 
-Esto me permitió separar las distintas etapas y recuperar resultados sin tener que repetir procesos que requieren mucho tiempo de ejecución.
+Utilicé GitHub para compartir el código y los resultados, Google Drive para almacenar los archivos de mayor tamaño y Kaggle para realizar el procesamiento del LLM mediante GPU.
 
-Utilicé GitHub para compartir el código y los resultados necesarios para reproducir parte del trabajo, y Google Drive para almacenar los datasets y archivos de mayor tamaño.
-
-La notebook 06 puede ejecutarse directamente recuperando los resultados desde GitHub, sin necesidad de:
-
-- Volver a procesar el dataset completo.
-- Entrenar nuevamente los modelos.
-- Acceder a Google Drive.
-- Realizar nuevas consultas a la API de Groq.
+Los resultados de ambas comparaciones se encuentran disponibles en la carpeta [datos/resultados](datos/resultados/).
 
 ## Conclusiones
 
-- Regresión Logística fue la alternativa que mejores resultados obtuvo en las tres evaluaciones realizadas: sobre el TEST completo con los tres primeros modelos, sobre la muestra de 1.000 tweets y sobre los 351.645 tweets procesados por el LLM.
+Regresión Logística fue la alternativa que mejores resultados obtuvo en las tres evaluaciones realizadas.
 
-- Me llamó la atención que los modelos supervisados, con una representación relativamente sencilla de los textos, obtuvieran mejores resultados generales que el LLM.
+Me llamó la atención que los modelos supervisados, con una representación relativamente sencilla de los textos, obtuvieran mejores resultados generales que el LLM en la comparación sobre los 351.645 tweets.
 
-- Sin embargo, **el LLM logró resolver más de la mitad de los errores de Regresión Logística** y fue el modelo con **mayor cantidad de aciertos exclusivos.**
+Sin embargo, el LLM logró resolver más de la mitad de los errores de Regresión Logística y fue el modelo con mayor cantidad de aciertos exclusivos. Esto me lleva a considerar la posibilidad de aprovechar la complementariedad entre los modelos.
 
-- Cada modelo tiene diferentes fortalezas y limitaciones, y que pueden existir oportunidades para aprovechar la complementariedad entre sus predicciones.
+También pude observar la importancia de las decisiones tomadas durante Discovery y Preprocesamiento. El análisis retrospectivo de los problemas de codificación fue un ejemplo de cómo mejorar la representación de los textos no necesariamente mejora las predicciones.
 
-También pude observar la importancia de las decisiones tomadas durante Discovery y Preprocesamiento, y cómo estas pueden afectar las etapas posteriores del trabajo.
-
-El análisis retrospectivo de los problemas de codificación fue un ejemplo de esto. Mejorar la representación de los textos no produjo necesariamente una mejora en las predicciones, lo que me llevó a conservar los resultados originales y plantear un nuevo experimento como posible mejora.
-
-Otra de las dificultades del trabajo fue realizar la evaluación del LLM sobre una cantidad tan grande de datos. Logré procesar más de 74 millones de tokens utilizando recursos gratuitos, aunque no pude completar la totalidad del TEST antes de la entrega.
+Otro de los desafíos fue realizar la evaluación del LLM sobre una cantidad tan grande de datos. Logré procesar más de 74 millones de tokens utilizando los recursos gratuitos disponibles, sin costo monetario directo.
 
 ## Limitaciones y posibles mejoras
 
 A medida que fui avanzando en el trabajo surgieron nuevos puntos que me gustaría seguir analizando:
 
-- Completar la clasificación de los 109.497 tweets pendientes del LLM y actualizar la comparación sobre el 100 % del TEST.- Unificar los criterios de detección de problemas de codificación utilizados en Discovery y Preprocesamiento.
+- Completar la evaluación del LLM sobre el 100 % del TEST.
+- Unificar los criterios de detección de problemas de codificación utilizados en Discovery y Preprocesamiento.
 - Reparar los textos antes de la limpieza y volver a entrenar los modelos para evaluar su impacto.
 - Analizar la presencia de tweets en otros idiomas.
 - Evaluar la incorporación de características adicionales, como negaciones, menciones y URLs.
 - Explorar estrategias que aprovechen la complementariedad entre los modelos.
 - Realizar pruebas estadísticas para evaluar las diferencias observadas entre los modelos.
 
-## Estado del trabajo al momento de la entrega 
+## Estado del trabajo al momento de la entrega
 
-- Completé el entrenamiento de los modelos supervisados utilizando la totalidad del TRAIN y la evaluación de Naive Bayes, Regresión Logística y TextBlob sobre los 461.142 tweets del TEST.
+Completé el entrenamiento de los modelos supervisados utilizando la totalidad del TRAIN y la evaluación de Naive Bayes, Regresión Logística y TextBlob sobre el TEST completo.
 
-- También completé la comparación inicial de los cuatro modelos sobre 1.000 tweets y posteriormente logré realizar la comparación sobre 351.645 tweets.
+Para el LLM logré procesar 351.645 de los 461.142 tweets del TEST (76,26 %).
 
-- Me queda pendiente clasificar el 23,74 % restante del TEST mediante el LLM debido al agotamiento de la cuota de GPU de Kaggle.
+Me quedan pendientes 109.497 tweets debido al agotamiento de la cuota gratuita de GPU de Kaggle.
 
-- Los resultados obtenidos quedaron guardados y verificados, por lo que podré continuar el procesamiento sin repetir las predicciones realizadas.
-
-Una vez renovada la cuota, completaré los tweets pendientes y actualizaré los resultados finales.
+Los resultados obtenidos quedaron guardados y verificados. Una vez renovada la cuota, continuaré el procesamiento sin repetir las predicciones realizadas y actualizaré la comparación final.
