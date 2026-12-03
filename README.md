@@ -1,11 +1,6 @@
-
 # TP3 - Análisis de sentimientos
 
 ## Objetivo
-
-Dividí el trabajo en seis notebooks para separar las distintas etapas, facilitar su ejecución y evitar repetir procesos de limpieza, entrenamiento y clasificación.
-
-Después incorporé una notebook adicional para ampliar la evaluación del LLM sobre la totalidad del TEST.
 
 Empecé con Discovery y EDA sin haber elegido todavía una de las opciones de desarrollo del TP. A medida que fui analizando los tweets positivos y negativos, las palabras más frecuentes y las características de los textos, fui orientando el trabajo hacia el análisis de sentimientos.
 
@@ -20,8 +15,9 @@ Además de comparar las métricas de clasificación, me interesaba entender qué
 
 ## Organización del trabajo
 
-Dividí el trabajo en seis notebooks para separar las distintas etapas, facilitar su ejecución y evitar repetir procesos de limpieza, entrenamiento y clasificación.
-
+Dividí inicialmente el trabajo en seis notebooks para separar las distintas etapas, facilitar su ejecución y evitar repetir procesos de limpieza, entrenamiento y clasificación.
+**Posteriormente incorporé una séptima notebook para avanzar con la evaluación del LLM sobre la totalidad del TEST.
+**
 | Notebook | Contenido |
 |---|---|
 | [01 - Discovery](notebooks/TP3_01_Discovery.ipynb) | Discovery y análisis exploratorio de los datos. |
@@ -29,7 +25,7 @@ Dividí el trabajo en seis notebooks para separar las distintas etapas, facilita
 | [03 - Modelado Supervisado](notebooks/TP3_03_Modelado_Supervisado.ipynb) | Entrenamiento, experimentación y optimización de los modelos supervisados. Análisis retrospectivo de los problemas de codificación. |
 | [04 - TextBlob](notebooks/TP3_04_TextBlob.ipynb) | Clasificación mediante polaridad y evaluación de resultados. |
 | [05 - LLM](notebooks/TP3_05_LLM.ipynb) | Clasificación mediante GPT-OSS 20B. |
-| [05B - LLM Testeo Completo](notebooks/TP3_05B_LLM_Testeo_Completo.ipynb) | Ampliación de la evaluación del LLM mediante llama.cpp y GPU en Kaggle. En desarrollo. |
+| [05B - LLM Testeo Completo](notebooks/TP3_05B_LLM_Testeo_Completo.ipynb) | Evaluación del LLM mediante llama.cpp y dos GPU en Kaggle. Procesado el 76,26 % del TEST. |
 | [06 - Comparación Final](notebooks/TP3_06_Comparacion_Final.ipynb) | Comparación de métricas, errores, tiempos de ejecución y recursos. |
 
 ## 01 - Discovery y EDA
@@ -204,19 +200,27 @@ El resultado obtenido fue cercano al de Regresión Logística sobre la misma mue
 
 Actualmente estoy trabajando en la ampliación de esta evaluación sobre la totalidad del TEST.
 
-### 05B - Ampliación de la evaluación del LLM (en desarrollo)
+### 05B - Evaluación del LLM sobre el TEST completo
 
-Para intentar realizar una comparación de los cuatro modelos sobre la totalidad del TEST, empecé a trabajar con una alternativa a la API de Groq.
+Luego de perder parte del trabajo realizado anteriormente, retomé el procesamiento del LLM en Kaggle con el objetivo de cumplir con la consigna de trabajar con la totalidad de los datos.
 
-Estoy utilizando GPT-OSS 20B mediante llama.cpp y los recursos gratuitos de GPU disponibles en Kaggle.
+Utilicé GPT-OSS 20B mediante llama.cpp, con una versión cuantizada del modelo y dos GPU Tesla T4.
 
-Durante esta etapa estuve experimentando con diferentes configuraciones de inferencia, buscando reducir los tiempos de ejecución y aprovechar los recursos disponibles.
+Durante esta etapa experimenté con diferentes configuraciones de inferencia para reducir los tiempos de ejecución y aprovechar los recursos disponibles.
 
-Debido a la cantidad de tweets que deben clasificarse y a las limitaciones de tiempo de uso de las GPU, implementé un procesamiento por bloques, con guardados intermedios y respaldos persistentes.
+Implementé un procesamiento por bloques, con guardados intermedios y respaldos persistentes, que me permitió recuperar los resultados ante interrupciones y reinicios del entorno.
 
-Si bien mantuve el mismo modelo y prompt, el cambio en el motor de inferencia y la utilización de una versión cuantizada del modelo me llevaron a realizar nuevamente las predicciones, sin combinar los resultados obtenidos mediante Groq con los de Kaggle.
+Mantuve el mismo modelo y prompt, pero debido al cambio en el motor de inferencia decidí realizar nuevamente las predicciones, sin combinar los resultados de Groq con los de Kaggle.
 
-Esta etapa se encuentra actualmente en desarrollo.
+| Indicador | Resultado |
+|---|---:|
+| Total de tweets del TEST | 461.142 |
+| Tweets procesados | 351.645 |
+| Tweets pendientes | 109.497 |
+| Porcentaje procesado | 76,26 % |
+| Tokens registrados | 74.050.606 |
+
+Al momento de la entrega agoté la cuota gratuita de GPU de Kaggle. Incorporé los resultados obtenidos a la comparación final y completaré el procesamiento cuando se renueve la cuota.
 
 ## 06 - Comparación de modelos
 
@@ -276,6 +280,41 @@ También abre la posibilidad de seguir trabajando sobre estrategias que aprovech
 Después del modelado retomé una de las decisiones que había tomado durante el preprocesamiento: conservar los tweets con posibles problemas de codificación.
 
 Quería entender si había sido una buena decisión, qué cantidad de textos estaban afectados y si reparar los caracteres podía mejorar las predicciones.
+
+### Comparación de los cuatro modelos sobre 351.645 tweets
+
+A partir de las predicciones obtenidas en Kaggle, pude realizar una nueva comparación de los cuatro modelos sobre el 76,26 % del TEST.
+
+Antes de comparar los resultados, analicé la distribución de sentimientos y la longitud de los tweets procesados y pendientes. No encontré diferencias importantes respecto del TEST completo en estas características.
+
+| Modelo | Accuracy | F1 Macro |
+|---|---:|---:|
+| TF-IDF + Regresión Logística | 81,26 % | 81,26 % |
+| Bag of Words + Naive Bayes | 79,62 % | 79,62 % |
+| GPT-OSS 20B | 78,36 % | 78,30 % |
+| TextBlob | 62,30 % | 62,17 % |
+
+Regresión Logística sigue siendo el modelo con mejor desempeño general. A diferencia de la comparación inicial de 1.000 tweets, Naive Bayes supera al LLM.
+
+Al analizar las matrices de confusión, observé que Naive Bayes obtiene el mejor resultado al identificar sentimientos negativos, mientras que el LLM se destaca en los positivos.
+
+### Análisis de errores sobre los 351.645 tweets
+
+| Comparación | Cantidad de tweets |
+|---|---:|
+| Aciertos del LLM en errores de Regresión Logística | 33.626 |
+| Aciertos de Regresión Logística en errores del LLM | 43.837 |
+| Errores compartidos por los cuatro modelos | 17.634 |
+| Aciertos compartidos por los cuatro modelos | 160.924 |
+| Aciertos exclusivos del LLM | 13.006 |
+
+Uno de los resultados que más me llamó la atención fue que el LLM logró resolver el 51,03 % de los errores de Regresión Logística.
+
+Además, fue el modelo con mayor cantidad de aciertos exclusivos, a pesar de ocupar el tercer lugar en las métricas generales.
+
+Estos resultados me llevan a considerar la posibilidad de trabajar con estrategias que aprovechen la complementariedad entre los modelos.
+
+La evaluación del LLM todavía es parcial. También debe tenerse en cuenta el cambio en el entorno de inferencia respecto de la comparación inicial realizada mediante Groq.
 
 ### Detección e impacto
 
@@ -355,34 +394,39 @@ La notebook 06 puede ejecutarse directamente recuperando los resultados desde Gi
 
 ## Conclusiones
 
-Hasta el momento, Regresión Logística fue la alternativa que mejores resultados obtuvo, tanto en la evaluación de los tres modelos sobre el TEST completo como en la comparación de los cuatro modelos sobre la muestra de 1.000 tweets.
+- Regresión Logística fue la alternativa que mejores resultados obtuvo en las tres evaluaciones realizadas: sobre el TEST completo con los tres primeros modelos, sobre la muestra de 1.000 tweets y sobre los 351.645 tweets procesados por el LLM.
 
-El LLM obtuvo resultados cercanos sobre la muestra de 1.000 tweets, aunque con mayores tiempos de ejecución y recursos necesarios.
+- Me llamó la atención que los modelos supervisados, con una representación relativamente sencilla de los textos, obtuvieran mejores resultados generales que el LLM.
 
-Más allá de las métricas generales, me pareció interesante observar que cada modelo tiene diferentes fortalezas y limitaciones, y que pueden existir oportunidades para aprovechar la complementariedad entre sus predicciones.
+- Sin embargo, **el LLM logró resolver más de la mitad de los errores de Regresión Logística** y fue el modelo con **mayor cantidad de aciertos exclusivos.**
+
+- Cada modelo tiene diferentes fortalezas y limitaciones, y que pueden existir oportunidades para aprovechar la complementariedad entre sus predicciones.
 
 También pude observar la importancia de las decisiones tomadas durante Discovery y Preprocesamiento, y cómo estas pueden afectar las etapas posteriores del trabajo.
 
 El análisis retrospectivo de los problemas de codificación fue un ejemplo de esto. Mejorar la representación de los textos no produjo necesariamente una mejora en las predicciones, lo que me llevó a conservar los resultados originales y plantear un nuevo experimento como posible mejora.
 
+Otra de las dificultades del trabajo fue realizar la evaluación del LLM sobre una cantidad tan grande de datos. Logré procesar más de 74 millones de tokens utilizando recursos gratuitos, aunque no pude completar la totalidad del TEST antes de la entrega.
+
 ## Limitaciones y posibles mejoras
 
 A medida que fui avanzando en el trabajo surgieron nuevos puntos que me gustaría seguir analizando:
 
-- Completar la evaluación del LLM sobre la totalidad del TEST.
-- Unificar los criterios de detección de problemas de codificación utilizados en Discovery y Preprocesamiento.
+- Completar la clasificación de los 109.497 tweets pendientes del LLM y actualizar la comparación sobre el 100 % del TEST.- Unificar los criterios de detección de problemas de codificación utilizados en Discovery y Preprocesamiento.
 - Reparar los textos antes de la limpieza y volver a entrenar los modelos para evaluar su impacto.
 - Analizar la presencia de tweets en otros idiomas.
 - Evaluar la incorporación de características adicionales, como negaciones, menciones y URLs.
 - Explorar estrategias que aprovechen la complementariedad entre los modelos.
 - Realizar pruebas estadísticas para evaluar las diferencias observadas entre los modelos.
 
-## Estado actual del trabajo
+## Estado del trabajo al momento de la entrega 
 
-La evaluación de los modelos supervisados y TextBlob sobre el TEST completo está terminada, al igual que la comparación de los cuatro modelos sobre la muestra estratificada de 1.000 tweets.
+- Completé el entrenamiento de los modelos supervisados utilizando la totalidad del TRAIN y la evaluación de Naive Bayes, Regresión Logística y TextBlob sobre los 461.142 tweets del TEST.
 
-Actualmente estoy trabajando en la ampliación de la evaluación del LLM sobre los 461.142 tweets del TEST.
+- También completé la comparación inicial de los cuatro modelos sobre 1.000 tweets y posteriormente logré realizar la comparación sobre 351.645 tweets.
 
-Una vez finalizada esta etapa, podré actualizar las métricas, los tiempos de ejecución, el análisis de errores y las conclusiones de la comparación final.
+- Me queda pendiente clasificar el 23,74 % restante del TEST mediante el LLM debido al agotamiento de la cuota de GPU de Kaggle.
 
-Hasta entonces, los resultados presentados corresponden a las evaluaciones ya completadas.
+- Los resultados obtenidos quedaron guardados y verificados, por lo que podré continuar el procesamiento sin repetir las predicciones realizadas.
+
+Una vez renovada la cuota, completaré los tweets pendientes y actualizaré los resultados finales.
