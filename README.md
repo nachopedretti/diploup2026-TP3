@@ -376,6 +376,8 @@ Utilicé GitHub para compartir el código y los resultados, Google Drive para al
 
 Los resultados de ambas comparaciones se encuentran disponibles en la carpeta [datos/resultados](datos/resultados/).
 
+Verifiqué que la notebook 06 puede ejecutarse directamente recuperando los resultados desde GitHub, sin necesidad de acceder a Google Drive, volver a entrenar los modelos ni realizar nuevas consultas al LLM.
+
 ## Conclusiones
 
 Regresión Logística fue la alternativa que mejores resultados obtuvo en las tres evaluaciones realizadas.
