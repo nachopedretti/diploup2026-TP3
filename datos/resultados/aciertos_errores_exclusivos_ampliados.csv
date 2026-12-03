@@ -1,0 +1,5 @@
+Modelo,Aciertos exclusivos,Errores exclusivos
+NB,2810,6838
+LR,3874,5407
+TextBlob,9165,67044
+LLM,13006,20051
