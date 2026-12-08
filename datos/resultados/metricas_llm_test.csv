@@ -1,0 +1,2 @@
+Modelo,Conjunto,Registros,Accuracy,Precision macro,Recall macro,F1 macro,Total TEST,Predicciones válidas,Respuestas inválidas,Aciertos,Errores de clasificación,Cobertura de clasificación,Cobertura de procesamiento,Accuracy TEST completo
+LLM GPT-OSS 20B,TEST,461127,0.7833503568431256,0.7867476193706628,0.7836344407492961,0.7828178231733973,461142,461127,15,361224,99903,0.9999674720584982,1.0,0.7833248760685428
