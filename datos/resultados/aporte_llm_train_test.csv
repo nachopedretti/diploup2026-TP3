@@ -1,0 +1,3 @@
+,Conjunto,Tweets donde fallan los tres modelos,Tweets recuperados por el LLM,Porcentaje recuperado (%),Tweets donde fallan los cuatro modelos,Aporte sobre el conjunto completo (pp)
+0,TRAIN,88033,36214,41.13684640986903,51819,3.365619638698213
+1,TEST,40351,17133,42.459914252434885,23218,3.715341478329885
