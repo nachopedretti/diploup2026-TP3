@@ -1,0 +1,2 @@
+Modelo,Conjunto,Registros,Accuracy,Precision macro,Recall macro,F1 macro,Total TRAIN,Predicciones válidas,Respuestas inválidas,Aciertos,Errores de clasificación,Cobertura de clasificación,Cobertura de procesamiento,Accuracy TRAIN completo
+LLM GPT-OSS 20B,TRAIN,1075872,0.7840412242348532,0.7859192973584249,0.7842515392119362,0.7837666496260065,1075998,1075872,126,843528,232344,0.9998828994105937,1.0,0.7839494125453765
